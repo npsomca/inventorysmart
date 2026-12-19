@@ -244,6 +244,7 @@ function renderAll() {
     const bMeta = BUCKETS.find(x => x.key === bt.bucketKey);
     const daysText = bt.days === null ? '—' : (bt.days < 0 ? `Quá ${Math.abs(bt.days)}n` : `${bt.days}n`);
     const pillClass = bt.bucketKey === 'EXPIRED_30' ? 'pill-out' : (bt.bucketKey === 'D31_60' ? 'pill-low' : 'pill-info');
+    const hint = promoHint(bt.days);
     return `
       <tr>
         <td><strong>${bt.batch_no}</strong></td>
@@ -255,18 +256,14 @@ function renderAll() {
         <td class="num">${daysText}</td>
         <td><span class="pill ${pillClass}">${bMeta.label}</span></td>
         <td class="num">${fmtMoney(bt.val)}</td>
+        <td><span class="pill ${hint.cls}">${hint.text}</span></td>
       </tr>
     `;
-  }).join('') : '<tr><td colspan="19" style="text-align:center;color:var(--muted);">Không có lô phù hợp</td></tr>';
+  }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--muted);">Không có lô phù hợp</td></tr>';
 
   const query = document.getElementById('searchInput').value.trim().toLowerCase();
   const lowOnly = document.getElementById('lowStockOnly').checked;
-
-  //đây là đoạn thêm sau, không chạy được thì xóa đi
-  const hint = promoHint(bt.days);
-  <td class="num">${fmtMoney(bt.val)}</td>
-  <td><span class="pill ${hint.cls}">${hint.text}</span></td>
-    
+  
   const enrichedBalances = state.balances.map(b => {
     const p = productMap[b.sku] || {};
     const minStock = toNum(p.min_stock);
