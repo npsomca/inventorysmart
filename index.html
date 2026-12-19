@@ -7,24 +7,24 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #eef4fb;
       --surface: #ffffff;
-      --surface-alt: #f8fafc;
+      --surface-alt: #f4f8ff;
       --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
+      --muted: #52607a;
+      --border: #dbe6f5;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
       --ok-bg: #dcfce7;
-      --ok-text: #166534;
+      --ok-text: #15803d;
       --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-      --danger-bg: #fee2e2;
-      --danger-text: #991b1b;
+      --warn-text: #b45309;
+      --danger-bg: #ffe4e6;
+      --danger-text: #be123c;
       --info-bg: #e0f2fe;
-      --info-text: #075985;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --info-text: #0369a1;
+      --radius: 14px;
+      --shadow: 0 6px 18px rgba(37, 99, 235, 0.07);
     }
 
     * { box-sizing: border-box; }
@@ -32,18 +32,23 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 10% 0%, #dbeafe 0%, transparent 36%),
+        radial-gradient(circle at 92% 8%, #ccfbf1 0%, transparent 34%),
+        var(--bg);
       color: var(--text);
       line-height: 1.45;
+      min-height: 100vh;
     }
 
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--surface);
+      background: linear-gradient(90deg, #ffffff 0%, #eff6ff 55%, #ecfeff 100%);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
+      backdrop-filter: blur(8px);
     }
 
     .topbar-inner {
@@ -60,15 +65,23 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 18px;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
     }
 
     .brand-badge {
-      background: #eff6ff;
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
-      padding: 3px 8px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
@@ -78,19 +91,27 @@
     button, input, select { font: inherit; }
 
     .btn {
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
       background: var(--surface);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
+      padding: 8px 13px;
+      border-radius: 10px;
       cursor: pointer;
-      font-weight: 500;
+      font-weight: 600;
       font-size: 14px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
-    .btn:hover { background: var(--surface-alt); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn:hover { background: #f8fafc; transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover { box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36); }
 
     .container { max-width: 1280px; margin: 18px auto; padding: 0 16px 40px; }
 
@@ -100,13 +121,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: linear-gradient(90deg, #ffffff 0%, #f0f9ff 100%);
+      border: 1px solid #bae6fd;
       border-radius: var(--radius);
-      padding: 10px 14px;
+      padding: 10px 16px;
       margin-bottom: 14px;
       font-size: 13px;
-      color: var(--muted);
+      color: #0369a1;
+      font-weight: 500;
       box-shadow: var(--shadow);
     }
 
@@ -114,22 +136,74 @@
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      position: relative;
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 15px 16px;
       box-shadow: var(--shadow);
+      border: 1px solid transparent;
+      overflow: hidden;
+      transition: transform 0.15s ease;
     }
 
-    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-    .kpi-value { font-size: 21px; font-weight: 700; margin-top: 6px; }
+    .kpi-card:hover { transform: translateY(-2px); }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+    }
+
+    .kpi-blue {
+      background: linear-gradient(160deg, #ffffff 45%, #eff6ff 100%);
+      border-color: #bfdbfe;
+    }
+    .kpi-blue::before { background: linear-gradient(90deg, #2563eb, #38bdf8); }
+    .kpi-blue .kpi-value { color: #1d4ed8; }
+
+    .kpi-rose {
+      background: linear-gradient(160deg, #ffffff 45%, #ffe4e6 100%);
+      border-color: #fecdd3;
+    }
+    .kpi-rose::before { background: linear-gradient(90deg, #e11d48, #fb7185); }
+    .kpi-rose .kpi-value { color: #be123c; }
+
+    .kpi-teal {
+      background: linear-gradient(160deg, #ffffff 45%, #ccfbf1 100%);
+      border-color: #99f6e4;
+    }
+    .kpi-teal::before { background: linear-gradient(90deg, #0d9488, #2dd4bf); }
+    .kpi-teal .kpi-value { color: #0f766e; }
+
+    .kpi-amber {
+      background: linear-gradient(160deg, #ffffff 45%, #fef3c7 100%);
+      border-color: #fde68a;
+    }
+    .kpi-amber::before { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .kpi-amber .kpi-value { color: #b45309; }
+
+    .kpi-indigo {
+      background: linear-gradient(160deg, #ffffff 45%, #e0e7ff 100%);
+      border-color: #c7d2fe;
+    }
+    .kpi-indigo::before { background: linear-gradient(90deg, #4f46e5, #818cf8); }
+    .kpi-indigo .kpi-value { color: #4338ca; }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value { font-size: 22px; font-weight: 800; margin-top: 6px; }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     .charts-grid {
@@ -153,6 +227,7 @@
     .panel-head {
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -160,7 +235,7 @@
       gap: 8px;
     }
 
-    .panel-title { font-weight: 700; font-size: 15px; }
+    .panel-title { font-weight: 700; font-size: 15px; color: #1e293b; }
     .chart-box { padding: 14px 16px; height: 280px; position: relative; }
 
     .bucket-strip {
@@ -168,7 +243,7 @@
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 10px;
       padding: 12px 16px;
-      background: var(--surface-alt);
+      background: #f8fbff;
       border-bottom: 1px solid var(--border);
     }
 
@@ -177,22 +252,23 @@
     .bucket-btn {
       text-align: left;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
       padding: 10px 12px;
       cursor: pointer;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: transform 0.12s ease, border-color 0.15s, box-shadow 0.15s;
     }
 
-    .bucket-btn:hover { border-color: #93c5fd; }
-    .bucket-btn.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15); }
-    .bucket-name { font-size: 12px; font-weight: 700; color: var(--muted); }
-    .bucket-val { font-size: 16px; font-weight: 700; margin-top: 4px; }
+    .bucket-btn:hover { transform: translateY(-1px); border-color: #60a5fa; }
+    .bucket-btn.active { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
+    .bucket-name { font-size: 12px; font-weight: 800; }
+    .bucket-val { font-size: 16px; font-weight: 800; margin-top: 4px; color: var(--text); }
     .bucket-cnt { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .toolbar {
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
+      background: #fafcff;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -203,23 +279,24 @@
     .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
 
     .field {
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
       padding: 8px 10px;
       background: var(--surface);
       color: var(--text);
       font-size: 14px;
     }
 
-    .check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+    .check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; font-weight: 500; }
     .table-wrap { overflow-x: auto; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { background: var(--surface-alt); color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; text-align: left; white-space: nowrap; }
+    th { background: #eff6ff; color: #1e40af; font-size: 11.5px; font-weight: 700; text-transform: uppercase; }
+    tbody tr:hover { background: #f0f7ff; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
     .pill-ok { background: var(--ok-bg); color: var(--ok-text); }
     .pill-low { background: var(--warn-bg); color: var(--warn-text); }
     .pill-out { background: var(--danger-bg); color: var(--danger-text); }
@@ -228,7 +305,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.48);
       display: none;
       align-items: center;
       justify-content: center;
@@ -245,11 +322,13 @@
       border-radius: var(--radius);
       border: 1px solid var(--border);
       overflow: hidden;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
     }
 
     .modal-head {
       padding: 14px 16px;
       border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, #eff6ff, #ecfeff);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -273,11 +352,12 @@
       position: fixed;
       right: 16px;
       bottom: 16px;
-      background: var(--text);
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
       color: #fff;
-      padding: 10px 14px;
-      border-radius: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
       font-size: 14px;
+      font-weight: 600;
       opacity: 0;
       transform: translateY(8px);
       transition: all 0.2s ease;
@@ -292,6 +372,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
+        <span class="brand-dot"></span>
         <span>InventorySmart</span>
         <span class="brand-badge">AR-AP Ecosystem</span>
       </div>
@@ -310,27 +391,27 @@
     </div>
 
     <section class="kpi-grid">
-      <div class="kpi-card">
+      <div class="kpi-card kpi-blue">
         <div class="kpi-label">Tổng giá trị tồn kho</div>
         <div class="kpi-value" id="kpiValue">0 ₫</div>
         <div class="kpi-sub">Tính theo giá vốn</div>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card kpi-rose">
         <div class="kpi-label">Cận date ≤ 30 ngày</div>
-        <div class="kpi-value" id="kpiExpiringValue" style="color: var(--danger-text);">0 ₫</div>
+        <div class="kpi-value" id="kpiExpiringValue">0 ₫</div>
         <div class="kpi-sub" id="kpiExpiringCount">0 lô cần xả gấp</div>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card kpi-teal">
         <div class="kpi-label">Dòng tồn theo kho</div>
         <div class="kpi-value" id="kpiRows">0</div>
         <div class="kpi-sub" id="kpiProductsSub">0 mã SKU</div>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card kpi-amber">
         <div class="kpi-label">Cảnh báo tồn thấp</div>
-        <div class="kpi-value" id="kpiLowStock" style="color: var(--warn-text);">0</div>
+        <div class="kpi-value" id="kpiLowStock">0</div>
         <div class="kpi-sub">Dưới ngưỡng min_stock</div>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card kpi-indigo">
         <div class="kpi-label">Nhật ký phát sinh</div>
         <div class="kpi-value" id="kpiMovements">0</div>
         <div class="kpi-sub">IN / OUT / ADJUST / TRANSFER</div>
@@ -341,14 +422,14 @@
       <div class="panel" style="margin-bottom:0;">
         <div class="panel-head">
           <span class="panel-title">Giá trị tồn kho theo từng kho</span>
-          <span style="font-size:12px;color:var(--muted);">Đơn vị: VNĐ</span>
+          <span style="font-size:12px;color:#2563eb;font-weight:600;">Đơn vị: VNĐ</span>
         </div>
         <div class="chart-box"><canvas id="warehouseChart"></canvas></div>
       </div>
       <div class="panel" style="margin-bottom:0;">
         <div class="panel-head">
           <span class="panel-title">Cơ cấu hạn dùng / Aging lô hàng</span>
-          <span style="font-size:12px;color:var(--muted);">Giá trị vốn theo mốc</span>
+          <span style="font-size:12px;color:#0d9488;font-weight:600;">Giá trị vốn theo mốc</span>
         </div>
         <div class="chart-box"><canvas id="agingChart"></canvas></div>
       </div>
@@ -440,7 +521,6 @@
     </section>
   </main>
 
-  <!-- Modal ghi phiếu -->
   <div class="modal-backdrop" id="movementModal">
     <div class="modal">
       <div class="modal-head">
@@ -492,7 +572,6 @@
     </div>
   </div>
 
-  <!-- Modal cấu hình API -->
   <div class="modal-backdrop" id="configModal">
     <div class="modal">
       <div class="modal-head">
@@ -523,11 +602,11 @@
     const STORAGE_KEY_TOKEN = 'invsmart_api_token';
 
     const BUCKETS = [
-      { key: 'EXPIRED_30', label: '≤ 30 ngày / Hết hạn', color: '#dc2626' },
+      { key: 'EXPIRED_30', label: '≤ 30 ngày / Hết hạn', color: '#e11d48' },
       { key: 'D31_60', label: '31 – 60 ngày', color: '#d97706' },
       { key: 'D61_90', label: '61 – 90 ngày', color: '#2563eb' },
-      { key: 'D90_PLUS', label: '> 90 ngày', color: '#16a34a' },
-      { key: 'NO_EXP', label: 'Không hạn dùng', color: '#64748b' }
+      { key: 'D90_PLUS', label: '> 90 ngày', color: '#0d9488' },
+      { key: 'NO_EXP', label: 'Không hạn dùng', color: '#6366f1' }
     ];
 
     const addDaysIso = (days) => {
@@ -694,13 +773,19 @@
 
       const whLabels = Object.keys(whTotals).map(id => whMap[id] || id);
       const whValues = Object.values(whTotals);
+      const barColors = ['#2563eb', '#0d9488', '#6366f1', '#d97706'];
 
       if (whChart) whChart.destroy();
       whChart = new Chart(document.getElementById('warehouseChart'), {
         type: 'bar',
         data: {
           labels: whLabels,
-          datasets: [{ label: 'Giá trị tồn (VNĐ)', data: whValues, backgroundColor: '#1d4ed8', borderRadius: 6 }]
+          datasets: [{
+            label: 'Giá trị tồn (VNĐ)',
+            data: whValues,
+            backgroundColor: whLabels.map((_, i) => barColors[i % barColors.length]),
+            borderRadius: 8
+          }]
         },
         options: {
           responsive: true,
@@ -717,7 +802,9 @@
           labels: BUCKETS.map(b => b.label),
           datasets: [{
             data: BUCKETS.map(b => bucketTotals[b.key].value),
-            backgroundColor: BUCKETS.map(b => b.color)
+            backgroundColor: BUCKETS.map(b => b.color),
+            borderWidth: 2,
+            borderColor: '#ffffff'
           }]
         },
         options: {
@@ -746,7 +833,6 @@
         `<option value="${w.warehouse_id}">${w.warehouse_id}</option>`
       ).join('');
 
-      // Aging batches
       const bucketTotals = Object.fromEntries(BUCKETS.map(b => [b.key, { value: 0, count: 0 }]));
       const enrichedBatches = state.batches.map(bt => {
         const p = productMap[bt.sku] || {};
@@ -760,13 +846,12 @@
         return { ...bt, product_name: p.product_name || bt.sku, qty, days, bucketKey, val };
       }).sort((a, b) => (a.days ?? 99999) - (b.days ?? 99999));
 
-      // Bucket strip
       const strip = document.getElementById('bucketStrip');
       strip.innerHTML = BUCKETS.map(b => {
         const t = bucketTotals[b.key];
         const active = state.activeBucket === b.key ? 'active' : '';
         return `
-          <button class="bucket-btn ${active}" data-bucket="${b.key}">
+          <button class="bucket-btn ${active}" data-bucket="${b.key}" style="border-top:3px solid ${b.color};">
             <div class="bucket-name" style="color:${b.color};">${b.label}</div>
             <div class="bucket-val">${fmtMoney(t.value)}</div>
             <div class="bucket-cnt">${t.count} lô</div>
@@ -805,7 +890,6 @@
         `;
       }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Không có lô phù hợp</td></tr>';
 
-      // Balances
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const lowOnly = document.getElementById('lowStockOnly').checked;
 
@@ -828,7 +912,6 @@
         return true;
       });
 
-      // KPIs
       const totalValue = enrichedBalances.reduce((s, r) => s + r.stock_value, 0);
       const exp30 = bucketTotals.EXPIRED_30;
       document.getElementById('kpiValue').textContent = fmtMoney(totalValue);
@@ -875,7 +958,6 @@
       renderCharts(whMap, bucketTotals);
     }
 
-    // Movement modal
     const movModal = document.getElementById('movementModal');
     document.getElementById('btnOpenMovement').onclick = () => movModal.classList.add('open');
     document.getElementById('closeMovementModal').onclick = () => movModal.classList.remove('open');
@@ -947,7 +1029,6 @@
       renderAll();
     };
 
-    // Config modal
     const cfgModal = document.getElementById('configModal');
     document.getElementById('btnConfig').onclick = () => {
       const cfg = getApiConfig();
