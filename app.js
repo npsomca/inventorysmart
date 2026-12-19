@@ -174,6 +174,16 @@ function renderCharts(whMap, enrichedBalances, bucketTotals) {
   });
 }
 
+//hàm này thêm sau, nếu không chạy được thì xóa đi
+function promoHint(days) {
+  if (days === null) return { text: 'Bán bình thường', cls: 'pill-ok' };
+  if (days < 0) return { text: 'Thu hồi / Huỷ / Đổi NCC', cls: 'pill-out' };
+  if (days <= 30) return { text: 'Xả gấp (3 tặng 2 / 4 tặng 1)', cls: 'pill-out' };
+  if (days <= 60) return { text: 'Combo / Chuyển vùng', cls: 'pill-low' };
+  return { text: 'Bán bình thường', cls: 'pill-info' };
+}
+
+
 function renderAll() {
   const productMap = Object.fromEntries(state.products.map(p => [p.sku, p]));
   const whMap = Object.fromEntries(state.warehouses.map(w => [w.warehouse_id, w.warehouse_name]));
@@ -247,7 +257,7 @@ function renderAll() {
         <td class="num">${fmtMoney(bt.val)}</td>
       </tr>
     `;
-  }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Không có lô phù hợp</td></tr>';
+  }).join('') : '<tr><td colspan="19" style="text-align:center;color:var(--muted);">Không có lô phù hợp</td></tr>';
 
   const query = document.getElementById('searchInput').value.trim().toLowerCase();
   const lowOnly = document.getElementById('lowStockOnly').checked;
