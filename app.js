@@ -14,7 +14,7 @@ if (currentUser.api_url && currentUser.api_url.startsWith('https://script.google
 
 const userBanner = `${currentUser.company_name || 'InventorySmart'} • ${currentUser.full_name || currentUser.email || ''} (${currentUser.role || ''})`;
 
-const BUCKETS = [
+ BUCKETS = [
   { key: 'EXPIRED_30', label: '≤ 30 ngày / Hết hạn', color: '#e11d48' },
   { key: 'D31_60', label: '31 – 60 ngày', color: '#d97706' },
   { key: 'D61_90', label: '61 – 90 ngày', color: '#2563eb' },
@@ -262,6 +262,11 @@ function renderAll() {
   const query = document.getElementById('searchInput').value.trim().toLowerCase();
   const lowOnly = document.getElementById('lowStockOnly').checked;
 
+  //đây là đoạn thêm sau, không chạy được thì xóa đi
+  const hint = promoHint(bt.days);
+  <td class="num">${fmtMoney(bt.val)}</td>
+  <td><span class="pill ${hint.cls}">${hint.text}</span></td>
+    
   const enrichedBalances = state.balances.map(b => {
     const p = productMap[b.sku] || {};
     const minStock = toNum(p.min_stock);
