@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InventorySmart — Quản lý tồn kho</title>
+  <title>InventorySmart — Tồn kho, Biểu đồ & Aging Cận Date</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -20,6 +21,8 @@
       --warn-text: #92400e;
       --danger-bg: #fee2e2;
       --danger-text: #991b1b;
+      --info-bg: #e0f2fe;
+      --info-text: #075985;
       --radius: 12px;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
@@ -44,7 +47,7 @@
     }
 
     .topbar-inner {
-      max-width: 1200px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -71,15 +74,8 @@
       font-weight: 600;
     }
 
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button, input, select {
-      font: inherit;
-    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, input, select { font: inherit; }
 
     .btn {
       border: 1px solid var(--border);
@@ -93,20 +89,10 @@
     }
 
     .btn:hover { background: var(--surface-alt); }
-
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
 
-    .container {
-      max-width: 1200px;
-      margin: 18px auto;
-      padding: 0 16px 36px;
-    }
+    .container { max-width: 1280px; margin: 18px auto; padding: 0 16px 40px; }
 
     .status-bar {
       display: flex;
@@ -118,7 +104,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 10px 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       font-size: 13px;
       color: var(--muted);
       box-shadow: var(--shadow);
@@ -126,14 +112,13 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 900px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
+    @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .kpi-card {
       background: var(--surface);
@@ -144,8 +129,17 @@
     }
 
     .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-    .kpi-value { font-size: 22px; font-weight: 700; margin-top: 6px; }
+    .kpi-value { font-size: 21px; font-weight: 700; margin-top: 6px; }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 960px) { .charts-grid { grid-template-columns: 1fr; } }
 
     .panel {
       background: var(--surface);
@@ -153,11 +147,51 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       overflow: hidden;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
+    .panel-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title { font-weight: 700; font-size: 15px; }
+    .chart-box { padding: 14px 16px; height: 280px; position: relative; }
+
+    .bucket-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 960px) { .bucket-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .bucket-btn {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .bucket-btn:hover { border-color: #93c5fd; }
+    .bucket-btn.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15); }
+    .bucket-name { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .bucket-val { font-size: 16px; font-weight: 700; margin-top: 4px; }
+    .bucket-cnt { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
     .toolbar {
-      padding: 12px 14px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
@@ -166,13 +200,7 @@
       justify-content: space-between;
     }
 
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      flex: 1;
-    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
 
     .field {
       border: 1px solid var(--border);
@@ -183,50 +211,19 @@
       font-size: 14px;
     }
 
-    .check-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 14px;
-      color: var(--text);
-      cursor: pointer;
-    }
-
+    .check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
     .table-wrap { overflow-x: auto; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      white-space: nowrap;
-    }
-
-    th {
-      background: var(--surface-alt);
-      color: var(--muted);
-      font-size: 12px;
-      text-transform: uppercase;
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--surface-alt); color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
     .pill-ok { background: var(--ok-bg); color: var(--ok-text); }
     .pill-low { background: var(--warn-bg); color: var(--warn-text); }
     .pill-out { background: var(--danger-bg); color: var(--danger-text); }
+    .pill-info { background: var(--info-bg); color: var(--info-text); }
 
     .modal-backdrop {
       position: fixed;
@@ -247,7 +244,6 @@
       background: var(--surface);
       border-radius: var(--radius);
       border: 1px solid var(--border);
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
       overflow: hidden;
     }
 
@@ -260,12 +256,7 @@
       font-weight: 700;
     }
 
-    .modal-body {
-      padding: 16px;
-      display: grid;
-      gap: 12px;
-    }
-
+    .modal-body { padding: 16px; display: grid; gap: 12px; }
     .form-row { display: grid; gap: 6px; }
     .form-row label { font-size: 13px; font-weight: 600; color: var(--muted); }
 
@@ -325,19 +316,67 @@
         <div class="kpi-sub">Tính theo giá vốn</div>
       </div>
       <div class="kpi-card">
+        <div class="kpi-label">Cận date ≤ 30 ngày</div>
+        <div class="kpi-value" id="kpiExpiringValue" style="color: var(--danger-text);">0 ₫</div>
+        <div class="kpi-sub" id="kpiExpiringCount">0 lô cần xả gấp</div>
+      </div>
+      <div class="kpi-card">
         <div class="kpi-label">Dòng tồn theo kho</div>
         <div class="kpi-value" id="kpiRows">0</div>
         <div class="kpi-sub" id="kpiProductsSub">0 mã SKU</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Cảnh báo tồn thấp</div>
-        <div class="kpi-value" id="kpiLowStock">0</div>
+        <div class="kpi-value" id="kpiLowStock" style="color: var(--warn-text);">0</div>
         <div class="kpi-sub">Dưới ngưỡng min_stock</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Nhật ký phát sinh</div>
         <div class="kpi-value" id="kpiMovements">0</div>
         <div class="kpi-sub">IN / OUT / ADJUST / TRANSFER</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-head">
+          <span class="panel-title">Giá trị tồn kho theo từng kho</span>
+          <span style="font-size:12px;color:var(--muted);">Đơn vị: VNĐ</span>
+        </div>
+        <div class="chart-box"><canvas id="warehouseChart"></canvas></div>
+      </div>
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-head">
+          <span class="panel-title">Cơ cấu hạn dùng / Aging lô hàng</span>
+          <span style="font-size:12px;color:var(--muted);">Giá trị vốn theo mốc</span>
+        </div>
+        <div class="chart-box"><canvas id="agingChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:14px;">
+      <div class="panel-head">
+        <span class="panel-title">Aging Report — Lô hàng cận date cần giải phóng sớm</span>
+        <button class="btn" id="btnClearBucket" style="padding:5px 10px;font-size:12.5px;">Bỏ lọc mốc hạn</button>
+      </div>
+      <div class="bucket-strip" id="bucketStrip"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lô (Batch)</th>
+              <th>SKU</th>
+              <th>Tên hàng hóa</th>
+              <th>Kho</th>
+              <th class="num">Tồn lô</th>
+              <th>Hạn dùng</th>
+              <th class="num">Còn (ngày)</th>
+              <th>Mốc Aging</th>
+              <th class="num">Giá trị vốn</th>
+            </tr>
+          </thead>
+          <tbody id="agingBody"></tbody>
+        </table>
       </div>
     </section>
 
@@ -363,7 +402,7 @@
               <th>SKU</th>
               <th>Tên hàng hóa</th>
               <th>Kho</th>
-              <th class="num">Tồn đầu/Nhập</th>
+              <th class="num">Nhập</th>
               <th class="num">Xuất</th>
               <th class="num">Tồn hiện tại</th>
               <th class="num">Min</th>
@@ -377,8 +416,8 @@
     </section>
 
     <section class="panel">
-      <div class="toolbar">
-        <strong>Nhật ký Nhập / Xuất gần đây</strong>
+      <div class="panel-head">
+        <span class="panel-title">Nhật ký Nhập / Xuất gần đây</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -390,6 +429,7 @@
               <th>SKU</th>
               <th>Kho</th>
               <th class="num">Số lượng</th>
+              <th>Số lô</th>
               <th>Chứng từ</th>
               <th>Ghi chú</th>
             </tr>
@@ -425,8 +465,16 @@
           <select class="field" id="movWarehouse" required></select>
         </div>
         <div class="form-row">
-          <label for="movQty">Số lượng (với ADJUST có thể nhập âm)</label>
+          <label for="movQty">Số lượng</label>
           <input class="field" id="movQty" type="number" step="any" required />
+        </div>
+        <div class="form-row">
+          <label for="movBatch">Số lô (Batch)</label>
+          <input class="field" id="movBatch" type="text" placeholder="VD: LOT-2612X" />
+        </div>
+        <div class="form-row">
+          <label for="movExpiry">Hạn dùng (nếu có)</label>
+          <input class="field" id="movExpiry" type="date" />
         </div>
         <div class="form-row">
           <label for="movRef">Chứng từ tham chiếu (AP/AR)</label>
@@ -474,38 +522,84 @@
     const STORAGE_KEY_URL = 'invsmart_api_url';
     const STORAGE_KEY_TOKEN = 'invsmart_api_token';
 
+    const BUCKETS = [
+      { key: 'EXPIRED_30', label: '≤ 30 ngày / Hết hạn', color: '#dc2626' },
+      { key: 'D31_60', label: '31 – 60 ngày', color: '#d97706' },
+      { key: 'D61_90', label: '61 – 90 ngày', color: '#2563eb' },
+      { key: 'D90_PLUS', label: '> 90 ngày', color: '#16a34a' },
+      { key: 'NO_EXP', label: 'Không hạn dùng', color: '#64748b' }
+    ];
+
+    const addDaysIso = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    };
+
     const DEMO_DATA = {
       products: [
         { sku: 'SKU-001', barcode: '8935001000011', product_name: 'Chế phẩm BVTV X-Pro 1L', cost_price: 145000, min_stock: 50 },
         { sku: 'SKU-002', barcode: '8935001000028', product_name: 'Phân bón lá BioGold 500g', cost_price: 62000, min_stock: 100 },
         { sku: 'SKU-003', barcode: '8935001000035', product_name: 'Thùng carton 5 lớp', cost_price: 18000, min_stock: 80 },
-        { sku: 'SKU-004', barcode: '8935001000042', product_name: 'Bình phun sương 16L', cost_price: 410000, min_stock: 15 }
+        { sku: 'SKU-004', barcode: '8935001000042', product_name: 'Bình phun sương 16L', cost_price: 410000, min_stock: 15 },
+        { sku: 'SKU-005', barcode: '8935001000059', product_name: 'Thuốc trừ cỏ chọn lọc HerbMax 500ml', cost_price: 112000, min_stock: 60 },
+        { sku: 'SKU-006', barcode: '8935001000066', product_name: 'Kích rễ hữu cơ RootPlus 1L', cost_price: 95000, min_stock: 40 },
+        { sku: 'SKU-007', barcode: '8935001000073', product_name: 'NPK 20-20-15 TE bao 25kg', cost_price: 380000, min_stock: 30 },
+        { sku: 'SKU-008', barcode: '8935001000080', product_name: 'Chất bám dính StickerPro 250ml', cost_price: 48000, min_stock: 70 },
+        { sku: 'SKU-009', barcode: '8935001000097', product_name: 'Bạt phủ nông nghiệp 2m x 100m', cost_price: 520000, min_stock: 12 },
+        { sku: 'SKU-010', barcode: '8935001000103', product_name: 'Dầu khoáng sinh học EcoOil 1L', cost_price: 128000, min_stock: 45 },
+        { sku: 'SKU-011', barcode: '8935001000110', product_name: 'Găng tay nitrile chống hóa chất', cost_price: 32000, min_stock: 100 },
+        { sku: 'SKU-012', barcode: '8935001000127', product_name: 'Vi sinh đối kháng Trichoderma 1kg', cost_price: 165000, min_stock: 35 }
       ],
       warehouses: [
         { warehouse_id: 'WH-01', warehouse_name: 'Kho chính (TP.HCM)' },
-        { warehouse_id: 'WH-02', warehouse_name: 'Kho Cần Thơ' }
+        { warehouse_id: 'WH-02', warehouse_name: 'Kho Cần Thơ' },
+        { warehouse_id: 'WH-03', warehouse_name: 'Kho Bến Tre' }
       ],
       balances: [
         { sku: 'SKU-001', warehouse_id: 'WH-01', qty_in: 200, qty_out: 105, current_stock: 95, stock_value: 13775000 },
         { sku: 'SKU-001', warehouse_id: 'WH-02', qty_in: 30, qty_out: 0, current_stock: 30, stock_value: 4350000 },
         { sku: 'SKU-002', warehouse_id: 'WH-01', qty_in: 350, qty_out: 120, current_stock: 230, stock_value: 14260000 },
         { sku: 'SKU-003', warehouse_id: 'WH-01', qty_in: 120, qty_out: 65, current_stock: 55, stock_value: 990000 },
-        { sku: 'SKU-004', warehouse_id: 'WH-01', qty_in: 40, qty_out: 2, current_stock: 38, stock_value: 15580000 }
+        { sku: 'SKU-004', warehouse_id: 'WH-01', qty_in: 40, qty_out: 2, current_stock: 38, stock_value: 15580000 },
+        { sku: 'SKU-005', warehouse_id: 'WH-02', qty_in: 140, qty_out: 55, current_stock: 85, stock_value: 9520000 },
+        { sku: 'SKU-006', warehouse_id: 'WH-03', qty_in: 90, qty_out: 22, current_stock: 68, stock_value: 6460000 },
+        { sku: 'SKU-007', warehouse_id: 'WH-02', qty_in: 60, qty_out: 36, current_stock: 24, stock_value: 9120000 },
+        { sku: 'SKU-008', warehouse_id: 'WH-01', qty_in: 180, qty_out: 40, current_stock: 140, stock_value: 6720000 },
+        { sku: 'SKU-009', warehouse_id: 'WH-03', qty_in: 20, qty_out: 11, current_stock: 9, stock_value: 4680000 },
+        { sku: 'SKU-010', warehouse_id: 'WH-01', qty_in: 110, qty_out: 28, current_stock: 82, stock_value: 10496000 },
+        { sku: 'SKU-011', warehouse_id: 'WH-03', qty_in: 250, qty_out: 70, current_stock: 180, stock_value: 5760000 },
+        { sku: 'SKU-012', warehouse_id: 'WH-02', qty_in: 75, qty_out: 15, current_stock: 60, stock_value: 9900000 }
+      ],
+      batches: [
+        { batch_no: 'LOT-2501A', sku: 'SKU-005', warehouse_id: 'WH-02', qty: 45, expiry_date: addDaysIso(14), unit_cost: 112000 },
+        { batch_no: 'LOT-2502C', sku: 'SKU-006', warehouse_id: 'WH-03', qty: 32, expiry_date: addDaysIso(24), unit_cost: 95000 },
+        { batch_no: 'LOT-2505B', sku: 'SKU-010', warehouse_id: 'WH-01', qty: 50, expiry_date: addDaysIso(48), unit_cost: 128000 },
+        { batch_no: 'LOT-2506D', sku: 'SKU-007', warehouse_id: 'WH-02', qty: 24, expiry_date: addDaysIso(55), unit_cost: 380000 },
+        { batch_no: 'LOT-2508K', sku: 'SKU-012', warehouse_id: 'WH-02', qty: 60, expiry_date: addDaysIso(76), unit_cost: 165000 },
+        { batch_no: 'LOT-2612A', sku: 'SKU-001', warehouse_id: 'WH-01', qty: 95, expiry_date: addDaysIso(320), unit_cost: 145000 },
+        { batch_no: 'LOT-2612B', sku: 'SKU-002', warehouse_id: 'WH-01', qty: 230, expiry_date: addDaysIso(210), unit_cost: 62000 },
+        { batch_no: 'LOT-2609S', sku: 'SKU-008', warehouse_id: 'WH-01', qty: 140, expiry_date: addDaysIso(185), unit_cost: 48000 },
+        { batch_no: 'LOT-PKG-01', sku: 'SKU-003', warehouse_id: 'WH-01', qty: 55, expiry_date: '', unit_cost: 18000 },
+        { batch_no: 'EQ-2601', sku: 'SKU-004', warehouse_id: 'WH-01', qty: 38, expiry_date: '', unit_cost: 410000 },
+        { batch_no: 'BAT-2603', sku: 'SKU-009', warehouse_id: 'WH-03', qty: 9, expiry_date: '', unit_cost: 520000 },
+        { batch_no: 'GLV-2604', sku: 'SKU-011', warehouse_id: 'WH-03', qty: 180, expiry_date: '', unit_cost: 32000 }
       ],
       movements: [
-        { movement_id: 'MOV-DEMO-010', date: '2026-12-18', type: 'ADJUST', sku: 'SKU-004', warehouse_id: 'WH-01', quantity: -2, reference_doc: 'STK-DEMO-001', note: 'Hao hụt kiểm kê' },
-        { movement_id: 'MOV-DEMO-009', date: '2026-12-16', type: 'TRANSFER', sku: 'SKU-001', warehouse_id: 'WH-02', quantity: 30, reference_doc: 'TRF-2612-01', note: 'Nhận chuyển kho' },
-        { movement_id: 'MOV-DEMO-007', date: '2026-12-14', type: 'OUT', sku: 'SKU-003', warehouse_id: 'WH-01', quantity: 65, reference_doc: 'AR-2026-0103', note: 'Xuất đóng hàng' }
+        { movement_id: 'MOV-2612-012', date: '2026-12-19', type: 'OUT', sku: 'SKU-005', warehouse_id: 'WH-02', quantity: 20, batch_no: 'LOT-2501A', reference_doc: 'AR-2026-0118', note: 'Đẩy xả lô cận date' },
+        { movement_id: 'MOV-2612-011', date: '2026-12-18', type: 'ADJUST', sku: 'SKU-004', warehouse_id: 'WH-01', quantity: -2, batch_no: 'EQ-2601', reference_doc: 'STK-DEMO-001', note: 'Hao hụt kiểm kê' },
+        { movement_id: 'MOV-2612-010', date: '2026-12-17', type: 'IN', sku: 'SKU-012', warehouse_id: 'WH-02', quantity: 75, batch_no: 'LOT-2508K', reference_doc: 'AP-2026-0021', note: 'Nhập lô vi sinh' },
+        { movement_id: 'MOV-2612-009', date: '2026-12-16', type: 'TRANSFER', sku: 'SKU-001', warehouse_id: 'WH-02', quantity: 30, batch_no: 'LOT-2612A', reference_doc: 'TRF-2612-01', note: 'Nhận chuyển kho' },
+        { movement_id: 'MOV-2612-008', date: '2026-12-15', type: 'OUT', sku: 'SKU-007', warehouse_id: 'WH-02', quantity: 36, batch_no: 'LOT-2506D', reference_doc: 'AR-2026-0112', note: 'Xuất đại lý Trà Vinh' },
+        { movement_id: 'MOV-2612-007', date: '2026-12-14', type: 'OUT', sku: 'SKU-003', warehouse_id: 'WH-01', quantity: 65, batch_no: 'LOT-PKG-01', reference_doc: 'AR-2026-0103', note: 'Xuất đóng hàng' },
+        { movement_id: 'MOV-2612-006', date: '2026-12-13', type: 'IN', sku: 'SKU-009', warehouse_id: 'WH-03', quantity: 20, batch_no: 'BAT-2603', reference_doc: 'AP-2026-0018', note: 'Nhập bạt phủ Bến Tre' },
+        { movement_id: 'MOV-2612-005', date: '2026-12-12', type: 'OUT', sku: 'SKU-002', warehouse_id: 'WH-01', quantity: 120, batch_no: 'LOT-2612B', reference_doc: 'AR-2026-0102', note: 'Xuất đại lý' }
       ]
     };
 
-    let state = {
-      products: [],
-      warehouses: [],
-      balances: [],
-      movements: [],
-      isDemo: true
-    };
+    let state = { products: [], warehouses: [], balances: [], batches: [], movements: [], activeBucket: '' };
+    let whChart = null;
+    let agingChart = null;
 
     const fmtMoney = (n) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(n || 0));
 
@@ -523,13 +617,30 @@
       };
     }
 
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const target = new Date(`${dateStr}T00:00:00`);
+      if (Number.isNaN(target.getTime())) return null;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.ceil((target - now) / 86400000);
+    }
+
+    function bucketOfDays(days) {
+      if (days === null) return 'NO_EXP';
+      if (days <= 30) return 'EXPIRED_30';
+      if (days <= 60) return 'D31_60';
+      if (days <= 90) return 'D61_90';
+      return 'D90_PLUS';
+    }
+
     async function loadInventory() {
       const { url, token } = getApiConfig();
       const statusEl = document.getElementById('syncStatus');
 
       if (!url) {
-        state = { ...structuredClone(DEMO_DATA), isDemo: true };
-        statusEl.textContent = 'Nguồn dữ liệu: Chế độ Demo cục bộ (chưa cấu hình Web App URL)';
+        state = { ...structuredClone(DEMO_DATA), activeBucket: '' };
+        statusEl.textContent = 'Nguồn dữ liệu: Demo mở rộng (12 SKU, 3 kho, có lô cận date)';
         renderAll();
         return;
       }
@@ -541,31 +652,86 @@
         const res = await fetch(endpoint);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (data.ok === false) throw new Error(data.error || 'API trả về lỗi');
+        if (data.ok === false) throw new Error(data.error || 'API lỗi');
+
+        const derivedBatches = Array.isArray(data.batches) && data.batches.length
+          ? data.batches
+          : (data.balances || []).map(b => ({
+              batch_no: `BAL-${b.sku}-${b.warehouse_id}`,
+              sku: b.sku,
+              warehouse_id: b.warehouse_id,
+              qty: b.current_stock,
+              expiry_date: b.expiry_date || '',
+              unit_cost: b.unit_cost || 0
+            }));
 
         state = {
           products: data.products || [],
           warehouses: data.warehouses || [],
           balances: data.balances || [],
+          batches: derivedBatches,
           movements: data.movements || [],
-          isDemo: false
+          activeBucket: ''
         };
         statusEl.textContent = 'Đã đồng bộ trực tiếp với InventorySmart_Database';
       } catch (err) {
-        state = { ...structuredClone(DEMO_DATA), isDemo: true };
-        statusEl.textContent = `Lỗi API (${err.message}) — đang hiển thị dữ liệu Demo`;
-        showToast('Không gọi được API, dùng tạm dữ liệu Demo');
+        state = { ...structuredClone(DEMO_DATA), activeBucket: '' };
+        statusEl.textContent = `Lỗi API (${err.message}) — đang hiển thị Demo mở rộng`;
+        showToast('Không gọi được API, dùng tạm Demo mở rộng');
       }
 
       document.getElementById('lastUpdated').textContent = `Cập nhật: ${new Date().toLocaleTimeString('vi-VN')}`;
       renderAll();
     }
 
+    function renderCharts(whMap, bucketTotals) {
+      const whTotals = {};
+      state.warehouses.forEach(w => { whTotals[w.warehouse_id] = 0; });
+      state.balances.forEach(b => {
+        const id = b.warehouse_id || 'WH-01';
+        whTotals[id] = (whTotals[id] || 0) + Number(b.stock_value || 0);
+      });
+
+      const whLabels = Object.keys(whTotals).map(id => whMap[id] || id);
+      const whValues = Object.values(whTotals);
+
+      if (whChart) whChart.destroy();
+      whChart = new Chart(document.getElementById('warehouseChart'), {
+        type: 'bar',
+        data: {
+          labels: whLabels,
+          datasets: [{ label: 'Giá trị tồn (VNĐ)', data: whValues, backgroundColor: '#1d4ed8', borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { ticks: { callback: v => `${Math.round(v / 1e6)}tr` } } }
+        }
+      });
+
+      if (agingChart) agingChart.destroy();
+      agingChart = new Chart(document.getElementById('agingChart'), {
+        type: 'doughnut',
+        data: {
+          labels: BUCKETS.map(b => b.label),
+          datasets: [{
+            data: BUCKETS.map(b => bucketTotals[b.key].value),
+            backgroundColor: BUCKETS.map(b => b.color)
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'right' } }
+        }
+      });
+    }
+
     function renderAll() {
       const productMap = Object.fromEntries(state.products.map(p => [p.sku, p]));
       const whMap = Object.fromEntries(state.warehouses.map(w => [w.warehouse_id, w.warehouse_name]));
 
-      // Populate filters & modal selects
       const whFilter = document.getElementById('warehouseFilter');
       const currentWh = whFilter.value;
       whFilter.innerHTML = '<option value="">Tất cả kho</option>' + state.warehouses.map(w =>
@@ -580,49 +746,103 @@
         `<option value="${w.warehouse_id}">${w.warehouse_id}</option>`
       ).join('');
 
-      // Enrich & filter balances
+      // Aging batches
+      const bucketTotals = Object.fromEntries(BUCKETS.map(b => [b.key, { value: 0, count: 0 }]));
+      const enrichedBatches = state.batches.map(bt => {
+        const p = productMap[bt.sku] || {};
+        const cost = Number(bt.unit_cost || p.cost_price || 0);
+        const qty = Number(bt.qty || 0);
+        const val = qty * cost;
+        const days = daysUntil(bt.expiry_date);
+        const bucketKey = bucketOfDays(days);
+        bucketTotals[bucketKey].value += val;
+        bucketTotals[bucketKey].count += 1;
+        return { ...bt, product_name: p.product_name || bt.sku, qty, days, bucketKey, val };
+      }).sort((a, b) => (a.days ?? 99999) - (b.days ?? 99999));
+
+      // Bucket strip
+      const strip = document.getElementById('bucketStrip');
+      strip.innerHTML = BUCKETS.map(b => {
+        const t = bucketTotals[b.key];
+        const active = state.activeBucket === b.key ? 'active' : '';
+        return `
+          <button class="bucket-btn ${active}" data-bucket="${b.key}">
+            <div class="bucket-name" style="color:${b.color};">${b.label}</div>
+            <div class="bucket-val">${fmtMoney(t.value)}</div>
+            <div class="bucket-cnt">${t.count} lô</div>
+          </button>
+        `;
+      }).join('');
+      strip.querySelectorAll('.bucket-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.activeBucket = state.activeBucket === btn.dataset.bucket ? '' : btn.dataset.bucket;
+          renderAll();
+        };
+      });
+
+      const shownBatches = enrichedBatches.filter(bt => {
+        if (currentWh && bt.warehouse_id !== currentWh) return false;
+        if (state.activeBucket && bt.bucketKey !== state.activeBucket) return false;
+        return true;
+      });
+
+      document.getElementById('agingBody').innerHTML = shownBatches.length ? shownBatches.map(bt => {
+        const bMeta = BUCKETS.find(x => x.key === bt.bucketKey);
+        const daysText = bt.days === null ? '—' : (bt.days < 0 ? `Quá ${Math.abs(bt.days)}n` : `${bt.days}n`);
+        const pillClass = bt.bucketKey === 'EXPIRED_30' ? 'pill-out' : (bt.bucketKey === 'D31_60' ? 'pill-low' : 'pill-info');
+        return `
+          <tr>
+            <td><strong>${bt.batch_no}</strong></td>
+            <td>${bt.sku}</td>
+            <td>${bt.product_name}</td>
+            <td>${whMap[bt.warehouse_id] || bt.warehouse_id}</td>
+            <td class="num">${bt.qty.toLocaleString('vi-VN')}</td>
+            <td>${bt.expiry_date || 'Không áp dụng'}</td>
+            <td class="num">${daysText}</td>
+            <td><span class="pill ${pillClass}">${bMeta.label}</span></td>
+            <td class="num">${fmtMoney(bt.val)}</td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Không có lô phù hợp</td></tr>';
+
+      // Balances
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const lowOnly = document.getElementById('lowStockOnly').checked;
 
-      const enriched = state.balances.map(b => {
+      const enrichedBalances = state.balances.map(b => {
         const p = productMap[b.sku] || {};
         const minStock = Number(p.min_stock ?? 0);
         const stock = Number(b.current_stock ?? 0);
-        const unitCost = Number(p.cost_price ?? 0);
-        const value = b.stock_value !== undefined ? Number(b.stock_value) : stock * unitCost;
+        const cost = Number(p.cost_price ?? 0);
+        const value = b.stock_value !== undefined ? Number(b.stock_value) : stock * cost;
         let status = 'OK';
         if (stock <= 0) status = 'OUT';
         else if (minStock > 0 && stock <= minStock) status = 'LOW';
         return { ...b, product_name: p.product_name || b.sku, barcode: p.barcode || '', min_stock: minStock, stock_value: value, status };
       });
 
-      const filtered = enriched.filter(row => {
-        if (currentWh && row.warehouse_id !== currentWh) return false;
-        if (lowOnly && row.status === 'OK') return false;
-        if (query) {
-          const hay = `${row.sku} ${row.product_name} ${row.barcode}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
+      const filteredBalances = enrichedBalances.filter(r => {
+        if (currentWh && r.warehouse_id !== currentWh) return false;
+        if (lowOnly && r.status === 'OK') return false;
+        if (query && !`${r.sku} ${r.product_name} ${r.barcode}`.toLowerCase().includes(query)) return false;
         return true;
       });
 
       // KPIs
-      const totalValue = enriched.reduce((s, r) => s + r.stock_value, 0);
-      const lowCount = enriched.filter(r => r.status !== 'OK').length;
+      const totalValue = enrichedBalances.reduce((s, r) => s + r.stock_value, 0);
+      const exp30 = bucketTotals.EXPIRED_30;
       document.getElementById('kpiValue').textContent = fmtMoney(totalValue);
-      document.getElementById('kpiRows').textContent = enriched.length;
+      document.getElementById('kpiExpiringValue').textContent = fmtMoney(exp30.value);
+      document.getElementById('kpiExpiringCount').textContent = `${exp30.count} lô cần xả gấp`;
+      document.getElementById('kpiRows').textContent = enrichedBalances.length;
       document.getElementById('kpiProductsSub').textContent = `${state.products.length} mã SKU`;
-      document.getElementById('kpiLowStock').textContent = lowCount;
+      document.getElementById('kpiLowStock').textContent = enrichedBalances.filter(r => r.status !== 'OK').length;
       document.getElementById('kpiMovements').textContent = state.movements.length;
 
-      // Balance table
-      const tbody = document.getElementById('balanceBody');
-      tbody.innerHTML = filtered.length ? filtered.map(r => {
+      document.getElementById('balanceBody').innerHTML = filteredBalances.length ? filteredBalances.map(r => {
         const pill = r.status === 'OUT'
           ? '<span class="pill pill-out">Hết hàng</span>'
-          : r.status === 'LOW'
-            ? '<span class="pill pill-low">Sắp hết</span>'
-            : '<span class="pill pill-ok">Đủ tồn</span>';
+          : r.status === 'LOW' ? '<span class="pill pill-low">Sắp hết</span>' : '<span class="pill pill-ok">Đủ tồn</span>';
         return `
           <tr>
             <td><strong>${r.sku}</strong></td>
@@ -638,9 +858,7 @@
         `;
       }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Không có dữ liệu phù hợp</td></tr>';
 
-      // Movements table
-      const mBody = document.getElementById('movementsBody');
-      mBody.innerHTML = state.movements.slice(0, 15).map(m => `
+      document.getElementById('movementsBody').innerHTML = state.movements.slice(0, 15).map(m => `
         <tr>
           <td>${m.movement_id || ''}</td>
           <td>${m.date || ''}</td>
@@ -648,13 +866,16 @@
           <td>${m.sku || ''}</td>
           <td>${m.warehouse_id || ''}</td>
           <td class="num">${Number(m.quantity || 0).toLocaleString('vi-VN')}</td>
+          <td>${m.batch_no || ''}</td>
           <td>${m.reference_doc || ''}</td>
           <td>${m.note || ''}</td>
         </tr>
       `).join('');
+
+      renderCharts(whMap, bucketTotals);
     }
 
-    // Movement modal handlers
+    // Movement modal
     const movModal = document.getElementById('movementModal');
     document.getElementById('btnOpenMovement').onclick = () => movModal.classList.add('open');
     document.getElementById('closeMovementModal').onclick = () => movModal.classList.remove('open');
@@ -668,10 +889,11 @@
         sku: document.getElementById('movSku').value,
         warehouse_id: document.getElementById('movWarehouse').value,
         quantity: Number(document.getElementById('movQty').value),
+        batch_no: document.getElementById('movBatch').value.trim(),
+        expiry_date: document.getElementById('movExpiry').value,
         reference_doc: document.getElementById('movRef').value.trim(),
         note: document.getElementById('movNote').value.trim()
       };
-
       const { url, token } = getApiConfig();
       if (token) payload.token = token;
 
@@ -695,41 +917,37 @@
         }
       }
 
-      // Fallback cập nhật tạm ở Demo
-      const newMov = {
-        movement_id: `MOV-${Date.now().toString().slice(-5)}`,
-        date: new Date().toISOString().slice(0, 10),
-        ...payload
-      };
+      const newMov = { movement_id: `MOV-${Date.now().toString().slice(-5)}`, date: new Date().toISOString().slice(0, 10), ...payload };
       state.movements.unshift(newMov);
-
-      const bal = state.balances.find(b => b.sku === payload.sku && b.warehouse_id === payload.warehouse_id);
       const prod = state.products.find(p => p.sku === payload.sku) || { cost_price: 0 };
       const delta = payload.type === 'OUT' ? -Math.abs(payload.quantity) : payload.quantity;
 
+      const bal = state.balances.find(b => b.sku === payload.sku && b.warehouse_id === payload.warehouse_id);
       if (bal) {
         if (payload.type === 'IN') bal.qty_in += Math.abs(payload.quantity);
         if (payload.type === 'OUT') bal.qty_out += Math.abs(payload.quantity);
         bal.current_stock = Number(bal.current_stock) + delta;
         bal.stock_value = bal.current_stock * Number(prod.cost_price || 0);
-      } else {
-        state.balances.push({
+      }
+
+      if (payload.batch_no) {
+        state.batches.unshift({
+          batch_no: payload.batch_no,
           sku: payload.sku,
           warehouse_id: payload.warehouse_id,
-          qty_in: Math.max(delta, 0),
-          qty_out: delta < 0 ? Math.abs(delta) : 0,
-          current_stock: delta,
-          stock_value: delta * Number(prod.cost_price || 0)
+          qty: Math.max(delta, 0),
+          expiry_date: payload.expiry_date || '',
+          unit_cost: Number(prod.cost_price || 0)
         });
       }
 
       movModal.classList.remove('open');
       e.target.reset();
-      showToast('Đã ghi phiếu (Demo cục bộ)');
+      showToast('Đã ghi phiếu (Demo mở rộng)');
       renderAll();
     };
 
-    // Config modal handlers
+    // Config modal
     const cfgModal = document.getElementById('configModal');
     document.getElementById('btnConfig').onclick = () => {
       const cfg = getApiConfig();
@@ -752,7 +970,12 @@
       loadInventory();
     };
 
-    // Export CSV
+    document.getElementById('btnClearBucket').onclick = () => { state.activeBucket = ''; renderAll(); };
+    document.getElementById('btnRefresh').onclick = loadInventory;
+    document.getElementById('searchInput').oninput = renderAll;
+    document.getElementById('warehouseFilter').onchange = renderAll;
+    document.getElementById('lowStockOnly').onchange = renderAll;
+
     document.getElementById('btnExportCsv').onclick = () => {
       const headers = ['sku', 'warehouse_id', 'qty_in', 'qty_out', 'current_stock', 'stock_value'];
       const lines = [headers.join(',')].concat(
@@ -764,11 +987,6 @@
       a.download = `inventory-balance-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
     };
-
-    document.getElementById('btnRefresh').onclick = loadInventory;
-    document.getElementById('searchInput').oninput = renderAll;
-    document.getElementById('warehouseFilter').onchange = renderAll;
-    document.getElementById('lowStockOnly').onchange = renderAll;
 
     loadInventory();
   </script>
